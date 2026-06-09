@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lernkarten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #18181f;
+    --surface2: #22222c;
+    --border: #2e2e3d;
+    --accent: #f0c040;
+    --accent2: #7b6cff;
+    --text: #e8e8f0;
+    --muted: #6b6b82;
+    --green: #40d080;
+    --red: #f05060;
+    --orange: #f08030;
+    --r: 10px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    width: 100%;
+    max-width: 860px;
+    padding: 2rem 1.5rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.03em; }
+  .logo span { color: var(--accent); }
+  .header-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+  /* ─── NAV ─── */
+  nav {
+    width: 100%;
+    max-width: 860px;
+    padding: 0 1.5rem;
+    display: flex;
+    gap: .4rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+  nav button {
+    background: none; border: none;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: .85rem; font-weight: 600;
+    padding: .65rem 1rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all .2s; letter-spacing: .03em;
+  }
+  nav button:hover { color: var(--text); }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  main { width: 100%; max-width: 860px; padding: 0 1.5rem 4rem; flex: 1; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ─── DECK BAR ─── */
+  .deck-bar { display: flex; gap: .5rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; }
+  .deck-btn {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); font-family: 'Syne', sans-serif;
+    font-size: .8rem; font-weight: 600;
+    padding: .4rem .9rem; border-radius: 99px; cursor: pointer; transition: all .2s;
+  }
+  .deck-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .deck-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  /* ─── LEITNER BOXES ─── */
+  .leitner-bar {
+    display: flex; gap: .75rem; margin-bottom: 1.25rem; flex-wrap: wrap;
+  }
+  .lbox {
+    flex: 1; min-width: 90px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); padding: .7rem 1rem; text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .lbox::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .lbox-1::before { background: var(--orange); }
+  .lbox-2::before { background: var(--accent); }
+  .lbox-3::before { background: var(--accent2); }
+  .lbox-done::before { background: var(--green); }
+  .lbox-count { font-size: 1.5rem; font-weight: 800; font-family: 'Syne', sans-serif; }
+  .lbox-label { font-size: .68rem; color: var(--muted); font-family: 'DM Mono', monospace; letter-spacing: .04em; margin-top: .15rem; }
+  .lbox-1 .lbox-count { color: var(--orange); }
+  .lbox-2 .lbox-count { color: var(--accent); }
+  .lbox-3 .lbox-count { color: var(--accent2); }
+  .lbox-done .lbox-count { color: var(--green); }
+
+  /* ─── STATS ─── */
+  .stats-bar { display: flex; gap: .75rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); padding: .5rem .9rem;
+    font-size: .78rem; color: var(--muted); font-family: 'DM Mono', monospace;
+  }
+  .stat strong { color: var(--text); font-size: 1rem; display: block; }
+
+  .progress-wrap { background: var(--surface2); border-radius: 99px; height: 6px; margin-bottom: 1.5rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--green)); border-radius: 99px; transition: width .4s ease; }
+
+  /* ─── MODE SELECT ─── */
+  .mode-select { display: flex; gap: .6rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .mode-btn {
+    flex: 1; min-width: 90px;
+    padding: .75rem .5rem;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); font-family: 'Syne', sans-serif;
+    font-size: .75rem; font-weight: 700; cursor: pointer; transition: all .2s;
+    text-align: center; letter-spacing: .02em; border-radius: 10px;
+  }
+  .mode-btn .mode-icon { font-size: 1.2rem; display: block; margin-bottom: .3rem; }
+  .mode-btn:hover { border-color: var(--accent2); color: var(--text); }
+  .mode-btn.active { border-color: var(--accent); color: var(--accent); background: #1e1c0d; }
+  .mode-btn.shuffle-mode.active { border-color: var(--accent2); color: var(--accent2); background: #15132e; }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: .85rem;
+    padding: .65rem 1.4rem; border-radius: 8px; border: none; cursor: pointer;
+    transition: all .15s; letter-spacing: .02em;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--muted); }
+  .btn-accent { background: var(--accent); color: #000; }
+  .btn-accent:hover { filter: brightness(1.1); }
+  .btn-good { background: var(--green); color: #000; }
+  .btn-good:hover { filter: brightness(1.1); }
+  .btn-bad { background: var(--red); color: #fff; }
+  .btn-bad:hover { filter: brightness(1.1); }
+  .btn-sm { font-size: .75rem; padding: .35rem .75rem; }
+  .btn-danger { background: transparent; color: var(--red); border: 1px solid var(--red); }
+  .btn-danger:hover { background: var(--red); color: #fff; }
+
+  .card-controls { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem; }
+  .feedback-row { display: flex; gap: .75rem; justify-content: center; }
+  .feedback-label { font-size: .75rem; color: var(--muted); text-align: center; margin-bottom: .75rem; }
+
+  /* ─── GRADE BANNER (confirmation after answering) ─── */
+  .grade-banner {
+    display: none;
+    text-align: center;
+    font-weight: 700; font-size: .95rem;
+    padding: .8rem 1rem; border-radius: 10px; margin-bottom: 1rem;
+  }
+  .grade-banner.show { display: block; }
+  .grade-banner.ok { background: #1a3326; color: var(--green); border: 1px solid var(--green); }
+  .grade-banner.fail { background: #2d1a1a; color: var(--red); border: 1px solid var(--red); }
+
+  /* ─── MODE BANNER (shuffle indicator) ─── */
+  .mode-banner {
+    text-align: center; font-family: 'DM Mono', monospace; font-size: .72rem;
+    color: var(--accent2); letter-spacing: .08em; text-transform: uppercase;
+    margin-bottom: 1rem; display: none;
+  }
+  .mode-banner.show { display: block; }
+
+  /* ─── FLASHCARD ─── */
+  .card-scene { perspective: 1200px; margin-bottom: 1.5rem; }
+  .card-wrap {
+    position: relative; width: 100%; min-height: 220px; cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform .55s cubic-bezier(.4,0,.2,1);
+  }
+  .card-wrap.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: 14px; border: 1px solid var(--border);
+    padding: 2.5rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 1rem; min-height: 220px;
+  }
+  .card-front { background: var(--surface); }
+  .card-back { background: var(--surface2); transform: rotateY(180deg); }
+  .card-label { font-size: .7rem; font-weight: 700; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; font-family: 'DM Mono', monospace; }
+  .card-term { font-size: 1.7rem; font-weight: 700; line-height: 1.2; color: var(--accent); }
+  .card-hint { font-size: .8rem; color: var(--muted); }
+  .card-def { font-size: 1rem; line-height: 1.6; color: var(--text); font-family: 'DM Mono', monospace; font-weight: 300; }
+
+  /* ─── MULTIPLE CHOICE ─── */
+  .mc-question {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 2rem; margin-bottom: 1.5rem;
+    font-size: 1.2rem; font-weight: 700; text-align: center; color: var(--accent); line-height: 1.3;
+  }
+  .mc-options { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: 1.5rem; }
+  @media (max-width: 480px) { .mc-options { grid-template-columns: 1fr; } }
+  .mc-option {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1rem 1.2rem; cursor: pointer;
+    font-family: 'DM Mono', monospace; font-size: .85rem; line-height: 1.5;
+    color: var(--text); text-align: left; transition: all .2s;
+  }
+  .mc-option:hover:not(:disabled) { border-color: var(--accent2); background: #22224a; }
+  .mc-option.correct { border-color: var(--green); background: #1a3326; color: var(--green); }
+  .mc-option.wrong { border-color: var(--red); background: #2d1a1a; color: var(--red); }
+  .mc-option:disabled { cursor: default; }
+  .mc-feedback { text-align: center; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; display: none; font-weight: 600; }
+  .mc-feedback.show { display: block; }
+  .mc-feedback.ok { background: #1a3326; color: var(--green); }
+  .mc-feedback.fail { background: #2d1a1a; color: var(--red); }
+
+  /* ─── TYPE MODE ─── */
+  .type-question { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 2rem; margin-bottom: 1.5rem; text-align: center; }
+  .type-label { font-size: .7rem; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; font-family: 'DM Mono', monospace; margin-bottom: .75rem; }
+  .type-term { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+  textarea.type-input {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-family: 'DM Mono', monospace;
+    font-size: .9rem; padding: 1rem 1.2rem; resize: vertical; min-height: 80px;
+    outline: none; transition: border-color .2s; margin-bottom: 1rem;
+  }
+  textarea.type-input:focus { border-color: var(--accent2); }
+  .type-result {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1rem 1.2rem; margin-bottom: 1rem; display: none;
+  }
+  .type-result.show { display: block; }
+  .type-result p { font-family: 'DM Mono', monospace; font-size: .85rem; line-height: 1.6; }
+  .type-result .rlabel { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; margin-bottom: .3rem; }
+  .type-result .correct-label { color: var(--green); }
+
+  /* ─── MATCHING ─── */
+  .match-instruction { font-size: .8rem; color: var(--muted); text-align: center; margin-bottom: 1rem; font-family: 'DM Mono', monospace; }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: 1.5rem; }
+  @media (max-width: 500px) { .match-grid { grid-template-columns: 1fr; } }
+  .match-col { display: flex; flex-direction: column; gap: .6rem; }
+  .match-col-label { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; text-align: center; margin-bottom: .2rem; }
+  .match-item {
+    background: var(--surface2); border: 2px solid var(--border); border-radius: 10px;
+    padding: .75rem 1rem; cursor: pointer; transition: all .2s;
+    font-family: 'DM Mono', monospace; font-size: .82rem; line-height: 1.4;
+    text-align: center; user-select: none; min-height: 56px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .match-item:hover { border-color: var(--accent2); }
+  .match-item.selected { border-color: var(--accent); background: #1e1c0d; color: var(--accent); }
+  .match-item.matched-ok { border-color: var(--green); background: #1a3326; color: var(--green); cursor: default; }
+  .match-item.matched-fail { border-color: var(--red); background: #2d1a1a; color: var(--red); }
+  .match-item.matched-fail.shake { animation: shake .35s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .match-feedback { text-align: center; margin-bottom: 1rem; font-size: .9rem; font-weight: 600; min-height: 1.5rem; }
+  .match-feedback.ok { color: var(--green); }
+  .match-feedback.fail { color: var(--red); }
+
+  /* ─── SHUFFLE single-match (one term, pick definition) ─── */
+  /* reuses mc styles */
+
+  /* ─── RESULTS ─── */
+  .results-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 2.5rem; text-align: center; margin-bottom: 1.5rem;
+  }
+  .results-emoji { font-size: 3rem; margin-bottom: 1rem; }
+  .results-score { font-size: 3rem; font-weight: 800; color: var(--accent); }
+  .results-sub { color: var(--muted); font-size: .9rem; margin-top: .25rem; margin-bottom: 1.5rem; }
+  .results-breakdown { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .rb-item { font-size: .85rem; display: flex; align-items: center; gap: .4rem; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot-g { background: var(--green); }
+  .dot-r { background: var(--red); }
+
+  /* ─── EDITOR ─── */
+  .editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: .5rem; }
+  .editor-header h2 { font-size: 1rem; font-weight: 700; }
+  .deck-name-input {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); font-family: 'Syne', sans-serif; font-size: .85rem; font-weight: 600;
+    padding: .4rem .8rem; outline: none; width: 200px;
+  }
+  .deck-name-input:focus { border-color: var(--accent); }
+  .editor-hint { font-family: 'DM Mono', monospace; font-size: .75rem; color: var(--muted); margin-bottom: .75rem; line-height: 1.5; }
+  textarea.editor-area {
+    width: 100%; min-height: 320px;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-family: 'DM Mono', monospace; font-size: .85rem; line-height: 1.7;
+    padding: 1.2rem; resize: vertical; outline: none; margin-bottom: 1rem; transition: border-color .2s;
+  }
+  textarea.editor-area:focus { border-color: var(--accent); }
+  .editor-actions { display: flex; gap: .75rem; flex-wrap: wrap; }
+
+  /* ─── AI GUIDE (collapsible) ─── */
+  .guide-box {
+    background: linear-gradient(135deg, #15132e, #1a1830);
+    border: 1px solid var(--accent2);
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .guide-summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 1rem 1.25rem;
+    display: flex; align-items: center; gap: .6rem;
+    font-weight: 700; font-size: .9rem; color: var(--text);
+    user-select: none;
+  }
+  .guide-summary::-webkit-details-marker { display: none; }
+  .guide-summary .chev { margin-left: auto; transition: transform .25s; color: var(--accent2); }
+  details[open] .guide-summary .chev { transform: rotate(90deg); }
+  .guide-summary .spark { font-size: 1.1rem; }
+  .guide-body { padding: 0 1.25rem 1.25rem; }
+  .guide-body p { font-size: .85rem; line-height: 1.65; color: var(--text); margin-bottom: .75rem; }
+  .guide-step {
+    display: flex; gap: .65rem; margin-bottom: .6rem; align-items: flex-start;
+    font-size: .85rem; line-height: 1.55; color: var(--text);
+  }
+  .guide-step .num {
+    flex-shrink: 0;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent2); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .72rem; font-weight: 700; font-family: 'DM Mono', monospace;
+    margin-top: .1rem;
+  }
+  .prompt-box {
+    position: relative;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1rem 1.1rem; margin: .85rem 0 .25rem;
+  }
+  .prompt-box pre {
+    font-family: 'DM Mono', monospace; font-size: .78rem; line-height: 1.6;
+    color: var(--text); white-space: pre-wrap; word-break: break-word;
+    margin: 0; padding-right: 0;
+  }
+  .copy-btn {
+    margin-top: .75rem;
+    background: var(--accent2); color: #fff; border: none;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: .8rem;
+    padding: .5rem 1.1rem; border-radius: 8px; cursor: pointer; transition: all .15s;
+  }
+  .copy-btn:hover { filter: brightness(1.12); }
+  .copy-btn:active { transform: scale(.96); }
+  .copy-btn.copied { background: var(--green); color: #000; }
+  .guide-note { font-size: .78rem; color: var(--muted); line-height: 1.55; margin-top: .85rem; font-family: 'DM Mono', monospace; }
+  .deck-list { margin-top: 2rem; }
+  .deck-list h3 { font-size: .8rem; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .75rem; }
+  .deck-item { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: .5rem; gap: .5rem; }
+  .deck-item-name { font-weight: 600; font-size: .9rem; }
+  .deck-item-count { font-size: .75rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .deck-item-actions { display: flex; gap: .4rem; }
+
+  /* ─── EMPTY / TOAST ─── */
+  .empty { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+  .empty h3 { font-size: 1.1rem; margin-bottom: .5rem; color: var(--text); }
+  .empty p { font-size: .85rem; line-height: 1.6; margin-bottom: 1.5rem; }
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); padding: .75rem 1.5rem; border-radius: 99px;
+    font-size: .85rem; font-weight: 600; opacity: 0; transition: all .35s ease; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .info-line { font-size: .75rem; color: var(--muted); font-family: 'DM Mono', monospace; text-align:center; margin-bottom: 1rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Lern<span>karten</span></div>
+  <div class="header-actions">
+    <button class="btn btn-ghost btn-sm" onclick="resetProgress()">↺ Dieses Deck zurücksetzen</button>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showView('learn')">Lernen</button>
+  <button onclick="showView('editor')">Karten bearbeiten</button>
+</nav>
+
+<main>
+
+  <!-- ═══ LEARN VIEW ═══ -->
+  <div class="view active" id="view-learn">
+    <div class="deck-bar" id="deckBar"></div>
+
+    <div id="learnEmpty" class="empty" style="display:none">
+      <h3>Keine Karten vorhanden</h3>
+      <p>Geh zu „Karten bearbeiten" und erstelle dein erstes Deck.</p>
+      <button class="btn btn-accent" onclick="showView('editor')">Karten erstellen</button>
+    </div>
+
+    <div id="learnContent" style="display:none">
+
+      <div class="mode-select">
+        <button class="mode-btn shuffle-mode active" id="modeBtn-shuffle" onclick="setMode('shuffle')"><span class="mode-icon">🎲</span>Shuffle</button>
+        <button class="mode-btn" id="modeBtn-flip" onclick="setMode('flip')"><span class="mode-icon">🃏</span>Karteikarte</button>
+        <button class="mode-btn" id="modeBtn-mc" onclick="setMode('mc')"><span class="mode-icon">🎯</span>Multiple Choice</button>
+        <button class="mode-btn" id="modeBtn-type" onclick="setMode('type')"><span class="mode-icon">⌨️</span>Tippen</button>
+        <button class="mode-btn" id="modeBtn-match" onclick="setMode('match')"><span class="mode-icon">🔀</span>Zuordnung</button>
+      </div>
+
+      <!-- Leitner boxes -->
+      <div class="leitner-bar" id="leitnerBar"></div>
+
+      <p class="info-line" id="leitnerInfo"></p>
+
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+      <div class="mode-banner" id="modeBanner"></div>
+      <div class="grade-banner" id="gradeBanner"></div>
+
+      <!-- FLIP -->
+      <div id="mode-flip" style="display:none">
+        <div class="card-scene">
+          <div class="card-wrap" id="cardWrap" onclick="flipCard()">
+            <div class="card-face card-front">
+              <span class="card-label">Begriff</span>
+              <div class="card-term" id="cardTerm"></div>
+              <span class="card-hint">Tippen zum Umdrehen</span>
+            </div>
+            <div class="card-face card-back">
+              <span class="card-label">Definition</span>
+              <div class="card-def" id="cardDef"></div>
+            </div>
+          </div>
+        </div>
+        <p class="feedback-label" id="feedbackLabel" style="display:none">Kanntest du es?</p>
+        <div class="feedback-row" id="feedbackRow" style="display:none">
+          <button class="btn btn-bad" onclick="gradeCard(false)">✗ Noch nicht</button>
+          <button class="btn btn-good" onclick="gradeCard(true)">✓ Gewusst</button>
+        </div>
+        <div class="card-controls" id="cardControls">
+          <button class="btn btn-accent" id="flipBtn" onclick="flipCard()">Umdrehen</button>
+          <button class="btn btn-accent" id="flipNextBtn" onclick="advanceAfterGrade()" style="display:none">Weiter →</button>
+        </div>
+      </div>
+
+      <!-- MULTIPLE CHOICE -->
+      <div id="mode-mc" style="display:none">
+        <div class="mc-question" id="mcQuestion"></div>
+        <div class="mc-options" id="mcOptions"></div>
+        <div class="mc-feedback" id="mcFeedback"></div>
+        <div class="card-controls">
+          <button class="btn btn-accent" id="mcNextBtn" onclick="advanceAfterGrade()" style="display:none">Weiter →</button>
+        </div>
+      </div>
+
+      <!-- TYPE -->
+      <div id="mode-type" style="display:none">
+        <div class="type-question">
+          <div class="type-label">Was bedeutet…</div>
+          <div class="type-term" id="typeTerm"></div>
+        </div>
+        <textarea class="type-input" id="typeInput" placeholder="Deine Erklärung…" rows="3"></textarea>
+        <div class="type-result" id="typeResult">
+          <p class="rlabel correct-label">✓ Musterlösung</p>
+          <p id="typeCorrect"></p>
+        </div>
+        <div class="card-controls">
+          <button class="btn btn-accent" id="typeCheckBtn" onclick="checkType()">Prüfen</button>
+          <button class="btn btn-good" id="typeOkBtn" onclick="gradeCard(true)" style="display:none">✓ Hatte ich recht</button>
+          <button class="btn btn-bad" id="typeBadBtn" onclick="gradeCard(false)" style="display:none">✗ Noch nicht</button>
+          <button class="btn btn-accent" id="typeNextBtn" onclick="advanceAfterGrade()" style="display:none">Weiter →</button>
+        </div>
+      </div>
+
+      <!-- MATCHING (batch mode, standalone only) -->
+      <div id="mode-match" style="display:none">
+        <p class="match-instruction">Klicke einen Begriff, dann die passende Definition — verbinde alle Paare.</p>
+        <div class="match-feedback" id="matchFeedback"></div>
+        <div class="match-grid">
+          <div class="match-col">
+            <div class="match-col-label">Begriffe</div>
+            <div id="matchTerms"></div>
+          </div>
+          <div class="match-col">
+            <div class="match-col-label">Definitionen</div>
+            <div id="matchDefs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div id="resultsPanel" style="display:none">
+        <div class="results-card">
+          <div class="results-emoji" id="resultsEmoji"></div>
+          <div class="results-score" id="resultsScore"></div>
+          <div class="results-sub" id="resultsSub"></div>
+          <div class="results-breakdown" id="resultsBreakdown"></div>
+        </div>
+        <div class="card-controls">
+          <button class="btn btn-accent" onclick="continueLearning()">Weiterlernen</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ EDITOR VIEW ═══ -->
+  <div class="view" id="view-editor">
+    <div class="editor-header">
+      <h2>Deck bearbeiten</h2>
+      <input class="deck-name-input" id="deckNameInput" type="text" placeholder="Deck-Name, z.B. Chemie Kl.8" maxlength="50">
+    </div>
+    <details class="guide-box">
+      <summary class="guide-summary">
+        <span class="spark">✨</span>
+        <span>Deck per KI-Chat erstellen lassen (z.B. für eine Probe-Klassenarbeit)</span>
+        <span class="chev">›</span>
+      </summary>
+      <div class="guide-body">
+        <p>Wenn ihr die Lerninhalte ohnehin in einem KI-Chat (Claude, ChatGPT &amp; Co.) erarbeitet habt, könnt ihr daraus direkt ein fertiges Deck erzeugen lassen:</p>
+        <div class="guide-step"><span class="num">1</span><span>Im selben Chat, in dem ihr das Thema besprochen habt, den Prompt unten einfügen.</span></div>
+        <div class="guide-step"><span class="num">2</span><span>Die KI gibt eine Liste im Format <strong>Begriff;Definition</strong> aus — diese komplett kopieren.</span></div>
+        <div class="guide-step"><span class="num">3</span><span>Hier unten ins große Textfeld einfügen, Deck-Namen vergeben und speichern. Fertig.</span></div>
+
+        <div class="prompt-box">
+          <pre id="promptText"></pre>
+        </div>
+        <button class="copy-btn" id="copyPromptBtn" onclick="copyPrompt()">📋 Prompt kopieren</button>
+
+        <p class="guide-note">Tipp: Die Definitionen sind bewusst so formuliert, dass der gesuchte Begriff nicht darin vorkommt — so funktioniert die Karte als echter Denkanstoß und verrät die Antwort nicht.</p>
+      </div>
+    </details>
+
+    <p class="editor-hint">Format: Eine Zeile pro Karte &nbsp;|&nbsp; <strong>Begriff;Definition</strong> &nbsp;(Semikolon als Trenner)</p>
+    <p class="editor-hint" id="editStatusHint" style="display:none; color:var(--orange);"></p>
+    <textarea class="editor-area" id="editorArea" placeholder="Photosynthese;Prozess, bei dem Pflanzen aus Licht, Wasser und CO₂ Zucker herstellen&#10;Mitose;Zellteilung, bei der zwei genetisch identische Tochterzellen entstehen&#10;pH-Wert;Maß für den sauren oder basischen Charakter einer Lösung (0–14)"></textarea>
+    <div class="editor-actions">
+      <button class="btn btn-accent" onclick="saveDeck()">💾 Deck speichern</button>
+      <button class="btn btn-ghost" onclick="clearEditor()">Leeren</button>
+    </div>
+    <div class="deck-list">
+      <h3>Gespeicherte Decks</h3>
+      <div id="deckListItems"></div>
+    </div>
+  </div>
+
+</main>
+
+<footer style="width:100%;max-width:860px;padding:1.5rem;text-align:center;color:var(--muted);font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.03em;">
+  © <span id="footerYear"></span> Oliver Nitsch · Alle Rechte vorbehalten
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════
+//  STATE & PERSISTENCE
+//  Leitner-Boxes: each card has a box level 1,2,3 or "done" (4).
+//  Correct => box+1.  Wrong => back to box 1.
+//  Box 4 = "beherrscht" (mastered).
+// ════════════════════════════════════════════════════
+const STORAGE_KEY = 'lernkarten_v4';
+const MASTERED = 4;
+
+let state = loadState();
+let editingDeck = null;
+let session = {
+  deck: null,
+  mode: 'shuffle',
+  current: null,        // current card being shown
+  activeMode: 'flip',   // which UI mode is showing (for shuffle this varies)
+  correct: 0, incorrect: 0, answered: 0,
+  isFlipped: false, mcAnswered: false, typeRevealed: false, graded: false,
+  // matching (standalone batch)
+  matchCards: [], matchSelectedTerm: null, matchSelectedDef: null, matchPairsLeft: 0,
+};
+
+function loadState() {
+  try { const r = localStorage.getItem(STORAGE_KEY); if (r) return JSON.parse(r); } catch(e) {}
+  return { decks: {}, boxes: {} };
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+// Get box level for a card (default 1)
+function getBox(deck, term) {
+  if (!state.boxes[deck]) state.boxes[deck] = {};
+  return state.boxes[deck][term] || 1;
+}
+function setBox(deck, term, level) {
+  if (!state.boxes[deck]) state.boxes[deck] = {};
+  state.boxes[deck][term] = level;
+  saveState();
+}
+
+// ════════════════════════════════════════════════════
+//  VIEWS
+// ════════════════════════════════════════════════════
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('nav button').forEach((b,i) => b.classList.toggle('active', ['learn','editor'][i] === name));
+  if (name === 'learn') renderLearnView();
+  if (name === 'editor') renderEditorView();
+}
+
+// ════════════════════════════════════════════════════
+//  LEARN VIEW
+// ════════════════════════════════════════════════════
+function renderLearnView() {
+  const deckNames = Object.keys(state.decks);
+  const bar = document.getElementById('deckBar');
+  bar.innerHTML = '';
+  if (deckNames.length === 0) {
+    document.getElementById('learnEmpty').style.display = 'block';
+    document.getElementById('learnContent').style.display = 'none';
+    return;
+  }
+  document.getElementById('learnEmpty').style.display = 'none';
+  document.getElementById('learnContent').style.display = 'block';
+  if (!session.deck || !state.decks[session.deck]) session.deck = deckNames[0];
+  deckNames.forEach(name => {
+    const b = document.createElement('button');
+    b.className = 'deck-btn' + (name === session.deck ? ' active' : '');
+    b.textContent = name;
+    b.onclick = () => selectDeck(name);
+    bar.appendChild(b);
+  });
+  startSession();
+}
+
+function selectDeck(name) { session.deck = name; renderLearnView(); }
+
+function startSession() {
+  session.correct = 0; session.incorrect = 0; session.answered = 0;
+  document.getElementById('resultsPanel').style.display = 'none';
+  setMode(session.mode);
+}
+
+function setMode(m) {
+  session.mode = m;
+  session.correct = 0; session.incorrect = 0; session.answered = 0;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('modeBtn-' + m).classList.add('active');
+  document.getElementById('resultsPanel').style.display = 'none';
+  renderLeitner();
+
+  if (m === 'match') {
+    hideAllModeUIs();
+    document.getElementById('mode-match').style.display = 'block';
+    document.getElementById('modeBanner').className = 'mode-banner';
+    initMatchRound();
+  } else {
+    nextQuestion();
+  }
+}
+
+function hideAllModeUIs() {
+  ['mode-flip','mode-mc','mode-type','mode-match'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+}
+
+// ─── LEITNER BOX VISUALIZATION ───
+function renderLeitner() {
+  const deck = session.deck;
+  const cards = state.decks[deck] || [];
+  let b1=0,b2=0,b3=0,done=0;
+  cards.forEach(c => {
+    const lvl = getBox(deck, c.term);
+    if (lvl >= MASTERED) done++;
+    else if (lvl === 3) b3++;
+    else if (lvl === 2) b2++;
+    else b1++;
+  });
+  document.getElementById('leitnerBar').innerHTML = `
+    <div class="lbox lbox-1"><div class="lbox-count">${b1}</div><div class="lbox-label">Fach 1 · neu</div></div>
+    <div class="lbox lbox-2"><div class="lbox-count">${b2}</div><div class="lbox-label">Fach 2</div></div>
+    <div class="lbox lbox-3"><div class="lbox-count">${b3}</div><div class="lbox-label">Fach 3</div></div>
+    <div class="lbox lbox-done"><div class="lbox-count">${done}</div><div class="lbox-label">✓ Beherrscht</div></div>
+  `;
+  const total = cards.length;
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  const remaining = total - done;
+  document.getElementById('leitnerInfo').textContent = remaining > 0
+    ? `${remaining} von ${total} Karten noch nicht beherrscht · 3× richtig in Folge = beherrscht`
+    : `Alle ${total} Karten beherrscht! 🎉`;
+}
+
+// ─── CARD SELECTION (Leitner priority) ───
+// Fach 1 has priority; Fach 2 every 3rd pick; Fach 3 every 6th pick (rare check).
+function pickNextCard() {
+  const deck = session.deck;
+  const cards = state.decks[deck] || [];
+  const box1 = cards.filter(c => getBox(deck,c.term) === 1);
+  const box2 = cards.filter(c => getBox(deck,c.term) === 2);
+  const box3 = cards.filter(c => getBox(deck,c.term) === 3);
+
+  // Nothing left to learn?
+  if (box1.length === 0 && box2.length === 0 && box3.length === 0) return null;
+
+  const n = session.answered;
+  // Rotation: prefer box1, but periodically pull from box2 / box3
+  let pool = null;
+  if (n > 0 && n % 6 === 0 && box3.length > 0) pool = box3;
+  else if (n > 0 && n % 3 === 0 && box2.length > 0) pool = box2;
+  else if (box1.length > 0) pool = box1;
+  else if (box2.length > 0) pool = box2;
+  else if (box3.length > 0) pool = box3;
+
+  if (!pool || pool.length === 0) {
+    pool = box1.length ? box1 : box2.length ? box2 : box3;
+  }
+  // Avoid repeating the exact same card twice in a row if possible
+  let choice = pool[Math.floor(Math.random()*pool.length)];
+  if (session.current && choice.term === session.current.term && pool.length > 1) {
+    const others = pool.filter(c => c.term !== session.current.term);
+    choice = others[Math.floor(Math.random()*others.length)];
+  }
+  return choice;
+}
+
+// ─── ADVANCE TO NEXT QUESTION ───
+const SHUFFLE_MODES = ['flip','mc','type','matchSingle'];
+
+function nextQuestion() {
+  hideGradeBanner();
+  renderLeitner();
+  const card = pickNextCard();
+  if (!card) { showResults(); return; }
+  session.current = card;
+  session.graded = false;
+
+  // Decide which UI to show
+  let uiMode;
+  if (session.mode === 'shuffle') {
+    uiMode = SHUFFLE_MODES[Math.floor(Math.random()*SHUFFLE_MODES.length)];
+  } else {
+    uiMode = session.mode;
+  }
+  session.activeMode = uiMode;
+
+  // Banner only in shuffle
+  const banner = document.getElementById('modeBanner');
+  if (session.mode === 'shuffle') {
+    const labels = { flip:'🃏 Karteikarte', mc:'🎯 Multiple Choice', type:'⌨️ Tippen', matchSingle:'🔀 Zuordnen' };
+    banner.textContent = labels[uiMode];
+    banner.className = 'mode-banner show';
+  } else {
+    banner.className = 'mode-banner';
+  }
+
+  hideAllModeUIs();
+  if (uiMode === 'flip') renderFlip(card);
+  else if (uiMode === 'mc') renderMC(card);
+  else if (uiMode === 'type') renderType(card);
+  else if (uiMode === 'matchSingle') renderMatchSingle(card);
+}
+
+// ─── GRADING (Leitner logic) ───
+function gradeCard(knew) {
+  if (session.graded) return;
+  session.graded = true;
+  const deck = session.deck;
+  const term = session.current.term;
+  const lvl = getBox(deck, term);
+
+  let movedTo;
+  if (knew) {
+    movedTo = Math.min(lvl + 1, MASTERED);
+    setBox(deck, term, movedTo);
+    session.correct++;
+  } else {
+    movedTo = 1;
+    setBox(deck, term, 1); // back to first box
+    session.incorrect++;
+  }
+  session.answered++;
+  renderLeitner();
+
+  // Every mode now confirms the result and waits for an explicit "Weiter".
+  showGradeBanner(knew, movedTo);
+
+  if (session.activeMode === 'flip') {
+    document.getElementById('feedbackRow').style.display = 'none';
+    document.getElementById('feedbackLabel').style.display = 'none';
+    document.getElementById('flipNextBtn').style.display = 'inline-block';
+  } else if (session.activeMode === 'type') {
+    document.getElementById('typeOkBtn').style.display = 'none';
+    document.getElementById('typeBadBtn').style.display = 'none';
+    document.getElementById('typeNextBtn').style.display = 'inline-block';
+  }
+  // MC / matchSingle: handled in answerMC (Weiter button shown there)
+}
+
+// Shared confirmation banner shown after grading in every mode
+function showGradeBanner(knew, movedTo) {
+  const el = document.getElementById('gradeBanner');
+  let boxText;
+  if (knew && movedTo >= MASTERED) boxText = 'jetzt beherrscht 🎉';
+  else if (knew) boxText = 'weiter in Fach ' + movedTo;
+  else boxText = 'zurück in Fach 1';
+  el.textContent = (knew ? '✓ Richtig — ' : '✗ Noch nicht — ') + boxText;
+  el.className = 'grade-banner show ' + (knew ? 'ok' : 'fail');
+}
+function hideGradeBanner() {
+  document.getElementById('gradeBanner').className = 'grade-banner';
+}
+
+function advanceAfterGrade() { hideGradeBanner(); nextQuestion(); }
+
+// ════════════════════════════════════════════════════
+//  FLIP
+// ════════════════════════════════════════════════════
+function renderFlip(card) {
+  document.getElementById('mode-flip').style.display = 'block';
+  document.getElementById('cardTerm').textContent = card.term;
+  document.getElementById('cardDef').textContent = card.def;
+  document.getElementById('cardWrap').classList.remove('flipped');
+  session.isFlipped = false;
+  document.getElementById('feedbackRow').style.display = 'none';
+  document.getElementById('feedbackLabel').style.display = 'none';
+  document.getElementById('cardControls').style.display = 'flex';
+  document.getElementById('flipBtn').style.display = 'inline-block';
+  document.getElementById('flipNextBtn').style.display = 'none';
+}
+function flipCard() {
+  if (session.activeMode !== 'flip') return;
+  const wrap = document.getElementById('cardWrap');
+  session.isFlipped = !session.isFlipped;
+  wrap.classList.toggle('flipped', session.isFlipped);
+  if (session.isFlipped) {
+    document.getElementById('feedbackRow').style.display = 'flex';
+    document.getElementById('feedbackLabel').style.display = 'block';
+    document.getElementById('flipBtn').style.display = 'none';
+  }
+}
+
+// ════════════════════════════════════════════════════
+//  MULTIPLE CHOICE
+// ════════════════════════════════════════════════════
+function renderMC(card) {
+  document.getElementById('mode-mc').style.display = 'block';
+  document.getElementById('mcQuestion').textContent = card.term;
+  const allCards = state.decks[session.deck];
+  const wrong = allCards.filter(c => c.term !== card.term).sort(() => Math.random()-.5).slice(0,3);
+  const options = shuffle([card, ...wrong]);
+  const container = document.getElementById('mcOptions');
+  container.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'mc-option';
+    btn.textContent = opt.def;
+    btn.onclick = () => answerMC(btn, opt.term === card.term, card);
+    container.appendChild(btn);
+  });
+  setEl('mcFeedback','','mc-feedback');
+  document.getElementById('mcNextBtn').style.display = 'none';
+  session.mcAnswered = false;
+}
+function answerMC(btn, isCorrect, card) {
+  if (session.mcAnswered) return;
+  session.mcAnswered = true;
+  document.querySelectorAll('#mcOptions .mc-option').forEach(o => o.disabled = true);
+  if (isCorrect) {
+    btn.classList.add('correct');
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('#mcOptions .mc-option').forEach(o => { if (o.textContent === card.def) o.classList.add('correct'); });
+  }
+  gradeCard(isCorrect); // shows the unified grade banner
+  document.getElementById('mcNextBtn').style.display = 'inline-block';
+}
+
+// ════════════════════════════════════════════════════
+//  TYPE
+// ════════════════════════════════════════════════════
+function renderType(card) {
+  document.getElementById('mode-type').style.display = 'block';
+  document.getElementById('typeTerm').textContent = card.term;
+  document.getElementById('typeInput').value = '';
+  document.getElementById('typeResult').className = 'type-result';
+  document.getElementById('typeCorrect').textContent = '';
+  document.getElementById('typeCheckBtn').style.display = 'inline-block';
+  document.getElementById('typeOkBtn').style.display = 'none';
+  document.getElementById('typeBadBtn').style.display = 'none';
+  document.getElementById('typeNextBtn').style.display = 'none';
+  session.typeRevealed = false;
+  setTimeout(() => document.getElementById('typeInput').focus(), 50);
+}
+function checkType() {
+  document.getElementById('typeCorrect').textContent = session.current.def;
+  document.getElementById('typeResult').className = 'type-result show';
+  document.getElementById('typeCheckBtn').style.display = 'none';
+  document.getElementById('typeOkBtn').style.display = 'inline-block';
+  document.getElementById('typeBadBtn').style.display = 'inline-block';
+  session.typeRevealed = true;
+}
+
+// ════════════════════════════════════════════════════
+//  MATCH SINGLE (shuffle variant — one term, 4 definitions)
+//  Reuses MC UI but question is term, options are definitions.
+//  Actually identical to MC, so we just route to MC rendering
+//  but keep a distinct banner. To add variety we invert:
+//  show a DEFINITION, ask which TERM matches.
+// ════════════════════════════════════════════════════
+function renderMatchSingle(card) {
+  document.getElementById('mode-mc').style.display = 'block';
+  // Inverted: show definition, pick the term
+  document.getElementById('mcQuestion').textContent = card.def;
+  const allCards = state.decks[session.deck];
+  const wrong = allCards.filter(c => c.term !== card.term).sort(() => Math.random()-.5).slice(0,3);
+  const options = shuffle([card, ...wrong]);
+  const container = document.getElementById('mcOptions');
+  container.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'mc-option';
+    btn.textContent = opt.term;
+    btn.style.textAlign = 'center';
+    btn.onclick = () => answerMC(btn, opt.term === card.term, {def: card.term});
+    container.appendChild(btn);
+  });
+  setEl('mcFeedback','','mc-feedback');
+  document.getElementById('mcNextBtn').style.display = 'none';
+  session.mcAnswered = false;
+}
+
+// ════════════════════════════════════════════════════
+//  MATCHING (standalone batch mode)
+// ════════════════════════════════════════════════════
+const MATCH_BATCH = 5;
+
+function initMatchRound() {
+  renderLeitner();
+  const deck = session.deck;
+  const cards = state.decks[deck] || [];
+  // Prefer unmastered cards, fill with mastered if needed
+  let pool = cards.filter(c => getBox(deck,c.term) < MASTERED);
+  if (pool.length === 0) pool = [...cards]; // all mastered → review anyway
+  const batch = shuffle([...pool]).slice(0, Math.min(MATCH_BATCH, pool.length));
+
+  if (batch.length === 0) { showResults(); return; }
+
+  session.matchCards = batch;
+  session.matchSelectedTerm = null;
+  session.matchSelectedDef = null;
+  session.matchPairsLeft = batch.length;
+
+  const terms = shuffle(batch.map((c,i) => ({term:c.term, idx:i})));
+  const defs  = shuffle(batch.map((c,i) => ({def:c.def, idx:i})));
+  const tC = document.getElementById('matchTerms');
+  const dC = document.getElementById('matchDefs');
+  tC.innerHTML = ''; dC.innerHTML = '';
+  terms.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'match-item'; el.textContent = t.term;
+    el.dataset.idx = t.idx; el.dataset.type = 'term';
+    el.onclick = () => matchClick(el); tC.appendChild(el);
+  });
+  defs.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'match-item'; el.textContent = d.def;
+    el.dataset.idx = d.idx; el.dataset.type = 'def';
+    el.onclick = () => matchClick(el); dC.appendChild(el);
+  });
+  setEl('matchFeedback','','match-feedback');
+}
+
+function matchClick(el) {
+  if (el.classList.contains('matched-ok')) return;
+  const type = el.dataset.type;
+  if (type === 'term' && session.matchSelectedTerm === el) { el.classList.remove('selected'); session.matchSelectedTerm=null; return; }
+  if (type === 'def'  && session.matchSelectedDef === el)  { el.classList.remove('selected'); session.matchSelectedDef=null; return; }
+  if (type === 'term' && session.matchSelectedTerm) session.matchSelectedTerm.classList.remove('selected');
+  if (type === 'def'  && session.matchSelectedDef)  session.matchSelectedDef.classList.remove('selected');
+  el.classList.add('selected');
+  if (type === 'term') session.matchSelectedTerm = el; else session.matchSelectedDef = el;
+
+  if (session.matchSelectedTerm && session.matchSelectedDef) {
+    const tIdx = parseInt(session.matchSelectedTerm.dataset.idx);
+    const dIdx = parseInt(session.matchSelectedDef.dataset.idx);
+    const correct = tIdx === dIdx;
+    const tEl = session.matchSelectedTerm, dEl = session.matchSelectedDef;
+    const deck = session.deck;
+
+    if (correct) {
+      tEl.classList.remove('selected'); tEl.classList.add('matched-ok');
+      dEl.classList.remove('selected'); dEl.classList.add('matched-ok');
+      session.matchPairsLeft--;
+      // Leitner: correct
+      const term = session.matchCards[tIdx].term;
+      setBox(deck, term, Math.min(getBox(deck,term)+1, MASTERED));
+      setEl('matchFeedback','✓ Passt!','match-feedback ok');
+      renderLeitner();
+      setTimeout(() => setEl('matchFeedback','','match-feedback'), 800);
+      if (session.matchPairsLeft === 0) {
+        setTimeout(() => { initMatchRound(); }, 600);
+      }
+    } else {
+      tEl.classList.add('matched-fail','shake');
+      dEl.classList.add('matched-fail','shake');
+      // Leitner: wrong → back to box 1
+      const term = session.matchCards[tIdx].term;
+      setBox(deck, term, 1);
+      setEl('matchFeedback','✗ Falsches Paar — zurück in Fach 1.','match-feedback fail');
+      renderLeitner();
+      setTimeout(() => {
+        tEl.classList.remove('matched-fail','shake','selected');
+        dEl.classList.remove('matched-fail','shake','selected');
+        setEl('matchFeedback','','match-feedback');
+      }, 900);
+    }
+    session.matchSelectedTerm = null;
+    session.matchSelectedDef = null;
+  }
+}
+
+// ════════════════════════════════════════════════════
+//  RESULTS
+// ════════════════════════════════════════════════════
+function showResults() {
+  hideAllModeUIs();
+  document.getElementById('modeBanner').className = 'mode-banner';
+  const panel = document.getElementById('resultsPanel');
+  panel.style.display = 'block';
+  const total = (state.decks[session.deck] || []).length;
+  document.getElementById('resultsEmoji').textContent = '🎉';
+  document.getElementById('resultsScore').textContent = 'Alle beherrscht!';
+  document.getElementById('resultsScore').style.fontSize = '2rem';
+  document.getElementById('resultsSub').textContent = `Alle ${total} Karten sind in Fach „Beherrscht".`;
+  document.getElementById('resultsBreakdown').innerHTML = `
+    <span class="rb-item"><span class="dot dot-g"></span>${session.correct} richtig diese Session</span>
+    <span class="rb-item"><span class="dot dot-r"></span>${session.incorrect} Rücksetzer</span>
+  `;
+}
+
+function continueLearning() {
+  document.getElementById('resultsPanel').style.display = 'none';
+  setMode(session.mode);
+}
+
+// ════════════════════════════════════════════════════
+//  HEADER ACTIONS
+// ════════════════════════════════════════════════════
+function resetProgress() {
+  if (!session.deck) return;
+  const deck = session.deck;
+  if (!confirm(`Nur das Deck „${deck}" zurücksetzen?\n\nAlle Karten dieses Decks wandern zurück in Fach 1. Andere Decks bleiben unberührt.`)) return;
+  delete state.boxes[deck];
+  saveState();
+  showToast(`„${deck}" zurückgesetzt — alle Karten wieder in Fach 1.`);
+  startSession();
+}
+
+// ════════════════════════════════════════════════════
+//  EDITOR
+// ════════════════════════════════════════════════════
+function renderEditorView() {
+  updateEditHint();
+  const list = document.getElementById('deckListItems');
+  list.innerHTML = '';
+  const decks = Object.keys(state.decks);
+  if (decks.length === 0) {
+    list.innerHTML = '<p style="color:var(--muted);font-size:.85rem">Noch keine Decks gespeichert.</p>';
+    return;
+  }
+  decks.forEach(name => {
+    const count = state.decks[name].length;
+    const div = document.createElement('div');
+    div.className = 'deck-item';
+
+    const info = document.createElement('div');
+    info.innerHTML = `<div class="deck-item-name">${escHtml(name)}</div><div class="deck-item-count">${count} Karte${count !== 1 ? 'n' : ''}</div>`;
+
+    const actions = document.createElement('div');
+    actions.className = 'deck-item-actions';
+
+    const editBtn = document.createElement('button');
+    editBtn.className = 'btn btn-ghost btn-sm';
+    editBtn.textContent = 'Bearbeiten';
+    editBtn.addEventListener('click', () => loadDeckToEditor(name));
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'btn btn-danger btn-sm';
+    delBtn.textContent = 'Löschen';
+    delBtn.addEventListener('click', () => deleteDeck(name));
+
+    actions.appendChild(editBtn);
+    actions.appendChild(delBtn);
+    div.appendChild(info);
+    div.appendChild(actions);
+    list.appendChild(div);
+  });
+}
+function loadDeckToEditor(name) {
+  document.getElementById('deckNameInput').value = name;
+  document.getElementById('editorArea').value = (state.decks[name] || []).map(c => c.term + ';' + c.def).join('\n');
+  editingDeck = name;
+  updateEditHint();
+  // Scroll editor into view + focus
+  document.getElementById('editorArea').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  showToast(`„${name}" zum Bearbeiten geladen.`);
+}
+function updateEditHint() {
+  const hint = document.getElementById('editStatusHint');
+  if (editingDeck && state.decks[editingDeck]) {
+    const boxes = state.boxes[editingDeck] || {};
+    const learned = Object.values(boxes).filter(v => v > 1).length;
+    hint.style.display = 'block';
+    hint.innerHTML = learned > 0
+      ? `Du bearbeitest „<strong>${escHtml(editingDeck)}</strong>". Achtung: Für geänderte oder neue Karten beginnt der Lernfortschritt neu in Fach 1. Unveränderte Karten behalten ihren Fortschritt.`
+      : `Du bearbeitest „<strong>${escHtml(editingDeck)}</strong>".`;
+  } else {
+    hint.style.display = 'none';
+  }
+}
+function saveDeck() {
+  const name = document.getElementById('deckNameInput').value.trim();
+  const raw = document.getElementById('editorArea').value.trim();
+  if (!name) { showToast('Bitte einen Deck-Namen eingeben.'); return; }
+  if (!raw)  { showToast('Keine Karten eingegeben.'); return; }
+  const lines = raw.split('\n').filter(l => l.trim());
+  const cards = []; const errors = [];
+  lines.forEach((line, i) => {
+    const parts = line.split(';');
+    if (parts.length < 2) { errors.push(i+1); return; }
+    const term = parts[0].trim();
+    const def = parts.slice(1).join(';').trim();
+    if (term && def) cards.push({ term, def });
+  });
+  if (cards.length === 0) { showToast('Keine gültigen Karten. Format: Begriff;Definition'); return; }
+
+  // If renaming an existing deck, migrate its box progress to the new name
+  let sourceBoxes = {};
+  if (editingDeck && state.boxes[editingDeck]) sourceBoxes = state.boxes[editingDeck];
+  else if (state.boxes[name]) sourceBoxes = state.boxes[name];
+
+  // Preserve box levels only for cards whose term still exists unchanged
+  const newBoxes = {};
+  cards.forEach(c => { if (sourceBoxes[c.term]) newBoxes[c.term] = sourceBoxes[c.term]; });
+
+  // Handle rename: remove old deck if name changed
+  if (editingDeck && editingDeck !== name) {
+    delete state.decks[editingDeck];
+    delete state.boxes[editingDeck];
+    if (session.deck === editingDeck) session.deck = name;
+  }
+
+  state.decks[name] = cards;
+  state.boxes[name] = newBoxes;
+  saveState();
+
+  editingDeck = null;
+  updateEditHint();
+  showToast(errors.length > 0
+    ? `${cards.length} Karten gespeichert (${errors.length} übersprungen).`
+    : `✓ ${cards.length} Karten in „${name}" gespeichert!`);
+  renderEditorView();
+}
+function deleteDeck(name) {
+  if (!confirm(`Deck „${name}" wirklich löschen? Der Lernfortschritt geht verloren.`)) return;
+  delete state.decks[name]; delete state.boxes[name];
+  saveState();
+  if (session.deck === name) session.deck = null;
+  if (editingDeck === name) { editingDeck = null; clearEditor(); }
+  showToast(`Deck „${name}" gelöscht.`);
+  renderEditorView();
+}
+function clearEditor() {
+  document.getElementById('deckNameInput').value = '';
+  document.getElementById('editorArea').value = '';
+  editingDeck = null;
+  updateEditHint();
+}
+
+// ════════════════════════════════════════════════════
+//  UTILITIES
+// ════════════════════════════════════════════════════
+function shuffle(arr) {
+  for (let i = arr.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+function setEl(id, text, cls) {
+  const el = document.getElementById(id);
+  el.textContent = text; el.className = cls;
+}
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ════════════════════════════════════════════════════
+//  KEYBOARD SHORTCUTS
+// ════════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('view-learn').classList.contains('active')) return;
+  const inField = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA';
+
+  // Global: after grading, Enter or ArrowRight advances (any mode)
+  if (session.graded && (e.code === 'Enter' || e.code === 'ArrowRight') && !inField) {
+    e.preventDefault(); advanceAfterGrade(); return;
+  }
+
+  if (session.activeMode === 'flip') {
+    if ((e.code === 'Space' || e.code === 'ArrowUp') && !inField && !session.graded) { e.preventDefault(); flipCard(); }
+    if (e.code === 'KeyG' && session.isFlipped && !session.graded) gradeCard(true);
+    if (e.code === 'KeyF' && session.isFlipped && !session.graded) gradeCard(false);
+  }
+  if (session.activeMode === 'type' && e.code === 'Enter' && e.ctrlKey && !session.typeRevealed) { e.preventDefault(); checkType(); }
+});
+
+// ════════════════════════════════════════════════════
+//  AI DECK-GENERATION PROMPT
+// ════════════════════════════════════════════════════
+const DECK_PROMPT = `Erstelle auf Basis der in diesem Chat erarbeiteten Inhalte ein Lernkarten-Deck im Format Begriff;Definition (eine Karte pro Zeile, Semikolon als einziger Trenner).
+
+Formuliere jede Definition so, dass der gesuchte Begriff nicht darin vorkommt – die Karte soll als Denkanstoß funktionieren, nicht die Antwort verraten. Nutze kurze, klare Sprache passend zur Klassenstufe. Ergänze wo sinnvoll ein prägnantes Beispiel. Vermeide Semikolons innerhalb der Definitionen.
+
+Gib am Ende nur die fertige Liste aus, ohne weitere Erklärungen, damit ich sie direkt kopieren kann.`;
+
+function initPrompt() {
+  const el = document.getElementById('promptText');
+  if (el) el.textContent = DECK_PROMPT;
+}
+
+function copyPrompt() {
+  const btn = document.getElementById('copyPromptBtn');
+  const done = () => {
+    btn.textContent = '✓ Kopiert!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Prompt kopieren'; btn.classList.remove('copied'); }, 2200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(DECK_PROMPT).then(done).catch(() => fallbackCopy(DECK_PROMPT, done));
+  } else {
+    fallbackCopy(DECK_PROMPT, done);
+  }
+}
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); cb(); } catch(e) { showToast('Kopieren nicht möglich — bitte manuell markieren.'); }
+  document.body.removeChild(ta);
+}
+
+// ════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════
+document.getElementById('footerYear').textContent = new Date().getFullYear();
+initPrompt();
+renderLearnView();
+</script>
+</body>
+</html>
