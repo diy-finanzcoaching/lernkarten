@@ -2,9 +2,10 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Lernkarten</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -22,15 +23,19 @@
     --r: 10px;
   }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { font-size: 16px; }
+  html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+  button, input, textarea, select { touch-action: manipulation; }
+  button { -webkit-tap-highlight-color: transparent; }
   body {
     font-family: 'Syne', sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
     align-items: center;
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
   /* ─── HEADER ─── */
@@ -195,10 +200,13 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; gap: 1rem; min-height: 220px;
   }
+  @media (max-width: 480px) {
+    .card-face { padding: 1.5rem 1.25rem; }
+  }
   .card-front { background: var(--surface); }
   .card-back { background: var(--surface2); transform: rotateY(180deg); }
   .card-label { font-size: .7rem; font-weight: 700; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; font-family: 'DM Mono', monospace; }
-  .card-term { font-size: 1.7rem; font-weight: 700; line-height: 1.2; color: var(--accent); }
+  .card-term { font-size: clamp(1.2rem, 4vw, 1.7rem); font-weight: 700; line-height: 1.2; color: var(--accent); }
   .card-hint { font-size: .8rem; color: var(--muted); }
   .card-def { font-size: 1rem; line-height: 1.6; color: var(--text); font-family: 'DM Mono', monospace; font-weight: 300; }
 
@@ -248,7 +256,6 @@
   /* ─── MATCHING ─── */
   .match-instruction { font-size: .8rem; color: var(--muted); text-align: center; margin-bottom: 1rem; font-family: 'DM Mono', monospace; }
   .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: 1.5rem; }
-  @media (max-width: 500px) { .match-grid { grid-template-columns: 1fr; } }
   .match-col { display: flex; flex-direction: column; gap: .6rem; }
   .match-col-label { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; text-align: center; margin-bottom: .2rem; }
   .match-item {
@@ -271,6 +278,10 @@
   .match-feedback { text-align: center; margin-bottom: 1rem; font-size: .9rem; font-weight: 600; min-height: 1.5rem; }
   .match-feedback.ok { color: var(--green); }
   .match-feedback.fail { color: var(--red); }
+
+  @media (max-width: 400px) {
+    .match-item { padding: .5rem .6rem; font-size: .76rem; min-height: 48px; }
+  }
 
   /* ─── SHUFFLE single-match (one term, pick definition) ─── */
   /* reuses mc styles */
@@ -295,7 +306,7 @@
   .deck-name-input {
     background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
     color: var(--text); font-family: 'Syne', sans-serif; font-size: .85rem; font-weight: 600;
-    padding: .4rem .8rem; outline: none; width: 200px;
+    padding: .4rem .8rem; outline: none; width: clamp(140px, 40%, 240px);
   }
   .deck-name-input:focus { border-color: var(--accent); }
   .editor-hint { font-family: 'DM Mono', monospace; font-size: .75rem; color: var(--muted); margin-bottom: .75rem; line-height: 1.5; }
@@ -374,15 +385,35 @@
   .empty h3 { font-size: 1.1rem; margin-bottom: .5rem; color: var(--text); }
   .empty p { font-size: .85rem; line-height: 1.6; margin-bottom: 1.5rem; }
   .toast {
-    position: fixed; bottom: 2rem; left: 50%;
+    position: fixed; bottom: max(2rem, calc(1rem + env(safe-area-inset-bottom))); left: 50%;
     transform: translateX(-50%) translateY(80px);
     background: var(--surface); border: 1px solid var(--border);
     color: var(--text); padding: .75rem 1.5rem; border-radius: 99px;
     font-size: .85rem; font-weight: 600; opacity: 0; transition: all .35s ease; z-index: 999;
+    white-space: nowrap; max-width: calc(100vw - 2rem);
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   .info-line { font-size: .75rem; color: var(--muted); font-family: 'DM Mono', monospace; text-align:center; margin-bottom: 1rem; line-height: 1.5; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-wrap { transition: none; }
+    .match-item.matched-fail.shake { animation: none; }
+    .progress-fill { transition: none; }
+    .toast { transition: opacity .2s ease; }
+  }
+
+  /* Larger tap targets on mobile for grade buttons */
+  @media (max-width: 480px) {
+    .btn { padding: .75rem 1.2rem; font-size: .9rem; }
+    .btn-sm { font-size: .75rem; padding: .45rem .85rem; }
+    .feedback-row .btn { flex: 1; }
+    .card-controls { gap: .5rem; }
+    .card-controls .btn { flex: 1; }
+    .type-question { padding: 1.5rem 1.25rem; }
+    .mc-question { padding: 1.5rem 1.25rem; }
+    .results-card { padding: 1.75rem 1.25rem; }
+  }
 </style>
 </head>
 <body>
